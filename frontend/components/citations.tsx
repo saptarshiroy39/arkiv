@@ -1,6 +1,6 @@
 "use client";
 
-import { IconBook } from "@tabler/icons-react";
+import { LatticeLoader } from "@/components/ui/lattice-loader";
 import { cn } from "@/lib/utils";
 
 export interface CitationItem {
@@ -29,7 +29,7 @@ function CitationBadge({
   return (
     <span
       className={cn(
-        "text-primary inline-flex size-5 shrink-0 items-center justify-center rounded-sm bg-[#8a8a8e]/[0.22] font-mono text-[11px] leading-none font-bold select-none",
+        "text-primary bg-muted inline-flex size-5 shrink-0 items-center justify-center rounded-sm font-mono text-xs leading-none font-bold select-none",
         className
       )}
     >
@@ -51,9 +51,14 @@ export function Citations({ citations, className }: CitationsProps) {
 
   return (
     <div className={cn("w-full space-y-1.5", className)}>
-      <div className="text-foreground flex items-center gap-2 font-mono text-sm font-medium">
-        <IconBook size={16} />
-        <span>Source(s)</span>
+      <div className="flex items-center gap-2">
+        <LatticeLoader
+          status="done"
+          mark="source"
+          doneLabel="Source(s)"
+          doneColor="oklch(0.795 0.184 86.047)"
+          showTimer={false}
+        />
         <CitationBadge value={citations.length} />
       </div>
 
@@ -64,7 +69,7 @@ export function Citations({ citations, className }: CitationsProps) {
             className="flex items-center gap-2 py-0.5 text-sm"
           >
             <CitationBadge value={i + 1} />
-            <span className="text-foreground/90 truncate font-mono font-medium">
+            <span className="text-foreground/90 truncate font-medium">
               {citation.fileName}
             </span>
             {citation.page ? (

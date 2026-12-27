@@ -370,7 +370,7 @@ export const HoldButton: React.FC<HoldButtonProps> = ({
         "hb-root group/hb relative isolate m-0 inline-grid cursor-pointer touch-manipulation place-items-center [border-radius:var(--hb-radius)]",
         "border-0 leading-none font-medium tracking-[0.01em] outline-none select-none",
         "[-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]",
-        "text-foreground bg-neutral-200 hover:bg-neutral-300 dark:bg-neutral-800 dark:hover:bg-neutral-700",
+        "text-foreground bg-secondary hover:bg-muted",
         "transition-transform duration-160 ease-out",
         "data-[phase=holding]:[transform:scale(var(--hb-press))]",
         "focus-visible:outline-destructive focus-visible:outline-2 focus-visible:outline-offset-[3px]",

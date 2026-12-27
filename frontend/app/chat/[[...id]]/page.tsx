@@ -2,12 +2,12 @@
 
 import * as React from "react";
 import { useParams, useRouter } from "next/navigation";
-import Image from "next/image";
 import { toast } from "@/components/ui/swipe-toast";
 import { IconFilesFilled } from "@tabler/icons-react";
 import { Blocks } from "loading-dev";
 import { Button } from "@/components/ui/button";
 import { SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
+import { cn } from "@/lib/utils";
 import { UploadView } from "../_components/upload-view";
 import { FilesView } from "../_components/files-view";
 import { ChatView } from "../_components/chat-view";
@@ -18,25 +18,36 @@ import {
   MAX_FILE_SIZE,
   MAX_FILE_COUNT,
   formatChatTitle,
+  isAllowedFileType,
   API_URL,
 } from "../utils";
 import { chatStore } from "@/lib/chat-store";
 
 function ChatInterface({ initialChatId }: { initialChatId?: string }) {
   const router = useRouter();
-  const { setChats, settings } = useChat();
+  const { chats, setChats, settings } = useChat();
 
-  const [view, setView] = React.useState<ViewState>(
-    initialChatId ? "chat" : "upload"
-  );
-
-  const [uploadedFiles, setUploadedFiles] = React.useState<UploadedFile[]>(
-    () => chatStore.getStoredFiles(initialChatId)
+  const [uploadedFiles, setUploadedFiles] = React.useState<UploadedFile[]>(() =>
+    chatStore.getStoredFiles(initialChatId)
   );
 
   const [messages, setMessages] = React.useState<Message[]>(() =>
     chatStore.getStoredMessages(initialChatId)
   );
+
+  const isMissingSession =
+    Boolean(initialChatId) &&
+    messages.length === 0 &&
+    uploadedFiles.length === 0 &&
+    !chats.some((c) => c.id === initialChatId);
+
+  const [view, setView] = React.useState<ViewState>(
+    initialChatId ? "chat" : "upload"
+  );
+
+  const activeChat = chats.find((c) => c.id === initialChatId);
+  const chatTitle =
+    activeChat?.title ?? (initialChatId ? formatChatTitle(initialChatId) : "");
 
   const [inputValue, setInputValue] = React.useState("");
   const [isRightPanelOpen, setIsRightPanelOpen] = React.useState(false);
@@ -55,6 +66,12 @@ function ChatInterface({ initialChatId }: { initialChatId?: string }) {
   const abortControllerRef = React.useRef<AbortController | null>(null);
 
   React.useEffect(() => {
+    if (isMissingSession) {
+      router.replace("/chat");
+    }
+  }, [isMissingSession, router]);
+
+  React.useEffect(() => {
     return () => {
       abortControllerRef.current?.abort();
     };
@@ -66,13 +83,24 @@ function ChatInterface({ initialChatId }: { initialChatId?: string }) {
     const currentFilesCount = uploadedFiles.length;
     const selectedFiles = Array.from(files);
 
-    if (currentFilesCount + selectedFiles.length > MAX_FILE_COUNT) {
+    const supportedFiles = selectedFiles.filter((f) =>
+      isAllowedFileType(f.name)
+    );
+    if (supportedFiles.length < selectedFiles.length) {
+      toast.error(
+        "Some files were skipped because their format is unsupported."
+      );
+    }
+
+    if (supportedFiles.length === 0) return;
+
+    if (currentFilesCount + supportedFiles.length > MAX_FILE_COUNT) {
       toast.error(`You can only upload up to ${MAX_FILE_COUNT} files.`);
       return;
     }
 
-    const filteredFiles = selectedFiles.filter((f) => f.size <= MAX_FILE_SIZE);
-    if (filteredFiles.length < selectedFiles.length) {
+    const filteredFiles = supportedFiles.filter((f) => f.size <= MAX_FILE_SIZE);
+    if (filteredFiles.length < supportedFiles.length) {
       toast.error("Some files were skipped because they exceed the 5MB limit.");
     }
 
@@ -172,6 +200,7 @@ function ChatInterface({ initialChatId }: { initialChatId?: string }) {
       router.push(`/chat/${newChatId}`);
     } catch (error) {
       console.error("Upload error:", error);
+      toast.error(error instanceof Error ? error.message : "Upload failed");
       const elapsed =
         Math.round(((performance.now() - startTime) / 1000) * 10) / 10;
       setUploadStatus({ status: "error", elapsed });
@@ -312,32 +341,31 @@ function ChatInterface({ initialChatId }: { initialChatId?: string }) {
     }
   };
 
+  if (isMissingSession) return null;
+
   return (
     <>
       <SidebarInset className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <header className="bg-sidebar border-border/50 flex h-14 shrink-0 items-center justify-between gap-2 border-b px-2">
-          <div className="flex items-center gap-1">
-            <SidebarTrigger className="md:hidden" />
-            <div className="flex items-center gap-2 px-2">
-              <Image
-                src="/logo.png"
-                alt="Arkiv Logo"
-                height={32}
-                width={32}
-                priority
-                className="object-contain"
-              />
-              <span className="font-mono text-xl leading-none font-bold">
-                ARKIV
-              </span>
-            </div>
+        <header
+          className={cn(
+            "bg-sidebar flex h-14 shrink-0 items-center justify-between gap-2 px-4",
+            view === "chat" ? "border-b" : "md:hidden"
+          )}
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            <SidebarTrigger className="size-8 shrink-0 md:hidden [&_svg]:size-5" />
+            {view === "chat" && chatTitle && (
+              <h1 className="truncate font-serif text-xl font-normal">
+                {chatTitle}
+              </h1>
+            )}
           </div>
           {view === "chat" && !isRightPanelOpen && (
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setIsRightPanelOpen(true)}
-              className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground size-7 rounded-md transition-colors"
+              className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground ml-auto size-8 shrink-0 rounded-md transition-colors md:size-7"
             >
               <IconFilesFilled size={20} />
             </Button>
@@ -391,11 +419,7 @@ export default function ChatPage() {
   if (isLoadingChats) {
     return (
       <div className="bg-sidebar flex flex-1 flex-col items-center justify-center gap-4">
-        <Blocks
-          size={32}
-          sweep="diagonal"
-          className="text-primary"
-        />
+        <Blocks size={32} sweep="diagonal" className="text-primary" />
         <p className="text-muted-foreground animate-pulse text-sm font-medium">
           Initializing session...
         </p>

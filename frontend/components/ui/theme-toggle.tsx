@@ -14,8 +14,10 @@ import {
 import { flushSync } from "react-dom";
 import { cn } from "@/lib/utils";
 
-interface ThemeToggleProps
-  extends Omit<ComponentPropsWithoutRef<"button">, "children" | "onClick"> {
+interface ThemeToggleProps extends Omit<
+  ComponentPropsWithoutRef<"button">,
+  "children" | "onClick"
+> {
   iconClassName?: string;
   duration?: number;
 }
@@ -170,15 +172,12 @@ function useThemeToggle(
 
     transition?.ready
       ?.then(() => {
-        const anim = document.documentElement.animate(
-          { clipPath },
-          {
-            duration,
-            easing: "ease-in-out",
-            fill: "forwards",
-            pseudoElement: "::view-transition-new(root)",
-          } as KeyframeAnimationOptions
-        );
+        const anim = document.documentElement.animate({ clipPath }, {
+          duration,
+          easing: "ease-in-out",
+          fill: "forwards",
+          pseudoElement: "::view-transition-new(root)",
+        } as KeyframeAnimationOptions);
         activeAnimRef.current = anim;
       })
       .catch(() => {});

@@ -57,7 +57,7 @@ export function ChatView({
       <MessageScrollerProvider>
         <MessageScroller className="min-h-0 flex-1">
           <MessageScrollerViewport className="px-4 md:px-6">
-            <MessageScrollerContent className="mx-auto max-w-4xl gap-6 py-4 pb-40">
+            <MessageScrollerContent className="mx-auto max-w-4xl gap-6 py-4 pb-8">
               {messages.map((message) => {
                 const isAssistant = message.role === "assistant";
                 const { processedContent, citations, copyText } = isAssistant
@@ -83,7 +83,7 @@ export function ChatView({
                   >
                     <div
                       className={cn(
-                        "text-sm leading-relaxed",
+                        "leading-relaxed",
                         message.role === "user"
                           ? "bg-primary/10 dark:bg-primary/20 text-foreground max-w-[90%] rounded-lg px-4 py-2.5"
                           : "w-full max-w-[95%] bg-transparent"
@@ -95,8 +95,6 @@ export function ChatView({
                             status={message.status}
                             elapsed={message.elapsed}
                             shape="square"
-                            color="#8a8a8e"
-                            glowColor="#8a8a8e"
                           />
                         </div>
                       )}
@@ -136,8 +134,6 @@ export function ChatView({
                       status={askingStatus?.status ?? "working"}
                       elapsed={askingStatus?.elapsed}
                       shape="square"
-                      color="#8a8a8e"
-                      glowColor="#8a8a8e"
                     />
                   </div>
                 </MessageScrollerItem>
@@ -148,7 +144,7 @@ export function ChatView({
             direction="end"
             variant="default"
             size="icon"
-            className="bg-primary hover:bg-primary/90 text-primary-foreground hover:text-primary-foreground! bottom-40! size-7 rounded-md border-0 shadow-none"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground hover:text-primary-foreground! bottom-4! size-8 rounded-md border-0 shadow-none md:size-7"
           >
             <IconArrowDown size={18} stroke={2.5} />
             <span className="sr-only">Scroll to end</span>
@@ -156,9 +152,9 @@ export function ChatView({
         </MessageScroller>
       </MessageScrollerProvider>
 
-      <div className="pointer-events-none absolute right-0 bottom-0 left-0 flex flex-col">
-        <div className="from-sidebar h-10 bg-linear-to-t to-transparent" />
-        <div className="bg-sidebar pointer-events-auto px-4 pb-3">
+      <div className="relative shrink-0">
+        <div className="from-sidebar pointer-events-none absolute -top-6 right-0 left-0 h-6 bg-linear-to-t to-transparent" />
+        <div className="bg-sidebar px-3 pb-4 sm:px-4 sm:pb-3">
           <PromptBar
             placeholder="Ask Arkiv..."
             value={inputValue}
@@ -174,7 +170,7 @@ export function ChatView({
             onParamChange={(key, val) => updateSettings({ [key]: val })}
             className="mx-auto w-[95%] max-w-4xl sm:w-full"
           />
-          <p className="text-muted-foreground mt-3 text-center text-[10px]">
+          <p className="text-muted-foreground mt-2 text-center text-xs">
             <span className="font-mono">Arkiv</span> is AI and can make
             mistakes.
           </p>

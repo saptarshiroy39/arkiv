@@ -1,6 +1,6 @@
 import type { ChatSession, Message, UploadedFile } from "@/app/chat/types";
 
-export interface StoredSession {
+interface StoredSession {
   files: UploadedFile[];
   messages: Message[];
 }
@@ -14,8 +14,6 @@ export interface ArkivSettings {
 const CHATS_KEY = "arkiv_chats";
 const SETTINGS_KEY = "arkiv_settings";
 const SESSION_PREFIX = "arkiv_session_";
-const LEGACY_MESSAGES_PREFIX = "arkiv_messages_";
-const LEGACY_FILES_PREFIX = "arkiv_files_";
 
 export const DEFAULT_SETTINGS: ArkivSettings = {
   top_k: 10,
@@ -55,7 +53,7 @@ function safeRemoveItem(key: string): void {
   }
 }
 
-export function deduplicateChats(chats: ChatSession[]): ChatSession[] {
+function deduplicateChats(chats: ChatSession[]): ChatSession[] {
   const seen = new Set<string>();
   return chats.filter((chat) => {
     if (!chat || !chat.id || seen.has(chat.id)) return false;
@@ -98,30 +96,8 @@ export const chatStore = {
           messages: Array.isArray(parsed.messages) ? parsed.messages : [],
         };
       } catch {
-        // Fall back to legacy if corrupted
+        // Ignore corrupted session data
       }
-    }
-
-    const legacyMessagesRaw = safeGetItem(`${LEGACY_MESSAGES_PREFIX}${id}`);
-    const legacyFilesRaw = safeGetItem(`${LEGACY_FILES_PREFIX}${id}`);
-
-    if (legacyMessagesRaw || legacyFilesRaw) {
-      let messages: Message[] = [];
-      let files: UploadedFile[] = [];
-
-      try {
-        if (legacyMessagesRaw) messages = JSON.parse(legacyMessagesRaw);
-      } catch {}
-
-      try {
-        if (legacyFilesRaw) files = JSON.parse(legacyFilesRaw);
-      } catch {}
-
-      const session: StoredSession = { files, messages };
-      safeSetItem(`${SESSION_PREFIX}${id}`, JSON.stringify(session));
-      safeRemoveItem(`${LEGACY_MESSAGES_PREFIX}${id}`);
-      safeRemoveItem(`${LEGACY_FILES_PREFIX}${id}`);
-      return session;
     }
 
     return { files: [], messages: [] };
@@ -149,15 +125,9 @@ export const chatStore = {
     return this.getStoredSession(id).files;
   },
 
-  saveStoredFiles(id: string, files: UploadedFile[]): void {
-    this.saveStoredSession(id, { files });
-  },
-
   deleteStoredSession(id: string): void {
     if (!id) return;
     safeRemoveItem(`${SESSION_PREFIX}${id}`);
-    safeRemoveItem(`${LEGACY_MESSAGES_PREFIX}${id}`);
-    safeRemoveItem(`${LEGACY_FILES_PREFIX}${id}`);
   },
 
   clearAllStoredSessions(): void {
@@ -166,13 +136,7 @@ export const chatStore = {
       const keysToRemove: string[] = [];
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (
-          key &&
-          (key.startsWith(SESSION_PREFIX) ||
-            key.startsWith(LEGACY_MESSAGES_PREFIX) ||
-            key.startsWith(LEGACY_FILES_PREFIX) ||
-            key === CHATS_KEY)
-        ) {
+        if (key && (key.startsWith(SESSION_PREFIX) || key === CHATS_KEY)) {
           keysToRemove.push(key);
         }
       }

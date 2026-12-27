@@ -1,3 +1,6 @@
+import asyncio
+import re
+
 from langchain_core.documents import Document
 from langchain_qdrant import QdrantVectorStore
 from qdrant_client import AsyncQdrantClient, QdrantClient, models
@@ -28,13 +31,38 @@ vectorstore = QdrantVectorStore(
 )
 
 
+BATCH_SIZE = 50
+MAX_RETRIES = 5
+RE_RETRY_DELAY = re.compile(r"retry in (\d+(?:\.\d+)?)s", re.IGNORECASE)
+
+
+def _rate_limit_delay(exc: Exception, attempt: int) -> float | None:
+    msg = str(exc)
+    if ("429" not in msg and "RESOURCE_EXHAUSTED" not in msg.upper()) or "PerDay" in msg:
+        return None
+    if match := RE_RETRY_DELAY.search(msg):
+        return min(float(match.group(1)) + 1.0, 65.0)
+    return min(15.0 * (2**attempt), 65.0)
+
+
 # https://python.langchain.com/docs/integrations/vectorstores/qdrant/#query-vector-store
 async def add_docs(chunks: list[Document], session_id: str) -> None:
     if not chunks:
         raise ValueError("No text could be extracted.")
     for chunk in chunks:
         chunk.metadata["session_id"] = session_id
-    await vectorstore.aadd_documents(chunks)
+
+    for i in range(0, len(chunks), BATCH_SIZE):
+        batch = chunks[i : i + BATCH_SIZE]
+        for attempt in range(MAX_RETRIES + 1):
+            try:
+                await vectorstore.aadd_documents(batch)
+                break
+            except Exception as exc:
+                delay = _rate_limit_delay(exc, attempt)
+                if delay is None or attempt == MAX_RETRIES:
+                    raise
+                await asyncio.sleep(delay)
 
 
 # https://python.langchain.com/docs/integrations/vectorstores/qdrant/#query-vector-store

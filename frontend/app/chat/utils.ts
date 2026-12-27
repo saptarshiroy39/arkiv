@@ -3,7 +3,6 @@ import {
   IconCsv,
   IconTxt,
   IconMarkdown,
-  IconJson,
   IconTex,
   IconFileTypeDoc,
   IconFileTypeXls,
@@ -28,8 +27,6 @@ export const getFileIcon = (fileName: string): IconComponent => {
     case "md":
     case "mdx":
       return IconMarkdown;
-    case "json":
-      return IconJson;
     case "tex":
       return IconTex;
     case "docx":
@@ -81,6 +78,16 @@ export const API_URL =
 
 export const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 export const MAX_FILE_COUNT = 6;
+export const ACCEPTED_FILE_TYPES = ".pdf,.csv,.txt,.md,.tex,.docx,.xlsx,.pptx";
+
+const ALLOWED_EXTENSIONS = new Set(
+  ACCEPTED_FILE_TYPES.split(",").map((ext) => ext.slice(1).toLowerCase())
+);
+
+export const isAllowedFileType = (fileName: string) => {
+  const ext = fileName.split(".").pop()?.toLowerCase() ?? "";
+  return ALLOWED_EXTENSIONS.has(ext);
+};
 
 export const formatChatTitle = (timestampStr: string) => {
   const timestamp = parseInt(timestampStr);

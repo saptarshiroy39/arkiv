@@ -24,7 +24,7 @@ export default function Error({
         </div>
 
         <div className="space-y-2">
-          <h1 className="font-mono text-3xl font-bold tracking-tight sm:text-4xl">
+          <h1 className="font-serif text-3xl font-normal tracking-tight sm:text-4xl">
             Something went wrong
           </h1>
           <p className="text-muted-foreground mx-auto max-w-md text-sm sm:text-base">
@@ -60,7 +60,7 @@ export default function Error({
         </div>
 
         {process.env.NODE_ENV === "development" && (
-          <div className="bg-muted mt-8 max-w-2xl overflow-auto rounded-lg p-4 text-left font-mono text-xs text-red-500">
+          <div className="bg-muted text-destructive mt-8 max-w-2xl overflow-auto rounded-lg p-4 text-left font-mono text-xs">
             <p className="mb-2 font-bold">
               {error.name}: {error.message}
             </p>

@@ -27,7 +27,6 @@
 | **CSV** | _.csv_ | UnstructuredCSVLoader | ✅ Supported |
 | **Text** | _.txt_ | TextLoader | ✅ Supported |
 | **Markdown** | _.md_ | UnstructuredMarkdown | ✅ Supported |
-| **JSON** | _.json_ | JSONLoader | ✅ Supported |
 | **LaTeX** | _.tex_ | TextLoader | ✅ Supported |
 | **Word** | _.docx_ | UnstructuredWordLoader | ✅ Supported |
 | **Excel** | _.xlsx_ | UnstructuredExcelLoader | ✅ Supported |

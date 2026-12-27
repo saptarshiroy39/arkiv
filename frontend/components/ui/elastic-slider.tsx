@@ -405,7 +405,7 @@ export function ElasticSlider({
         aria-valuenow={value}
         aria-valuetext={displayValue}
         className={cn(
-          "group/slider bg-background/90 hover:bg-background absolute inset-0 cursor-pointer touch-none overflow-hidden rounded-lg border-0 transition-colors outline-none dark:bg-neutral-900/90 dark:hover:bg-neutral-900",
+          "group/slider bg-background/90 hover:bg-background absolute inset-0 cursor-pointer touch-none overflow-hidden rounded-lg border-0 transition-colors outline-none",
           "data-[focus-visible=true]:ring-ring/50 data-[focus-visible=true]:ring-1"
         )}
         style={{ width: rubberWidth, x: rubberX }}
@@ -438,13 +438,13 @@ export function ElasticSlider({
 
         <motion.div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 bg-emerald-500/30 transition-colors group-data-[active=true]/slider:bg-emerald-500/40 dark:bg-emerald-500/40 dark:group-data-[active=true]/slider:bg-emerald-500/50"
+          className="bg-primary/25 group-data-[active=true]/slider:bg-primary/35 dark:bg-primary/35 dark:group-data-[active=true]/slider:bg-primary/45 pointer-events-none absolute inset-y-0 left-0 transition-colors"
           style={{ width: fillWidth }}
         />
 
         <motion.div
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 h-5 w-1 -translate-y-1/2 rounded-full bg-emerald-600 dark:bg-emerald-400"
+          className="bg-primary pointer-events-none absolute top-1/2 h-5 w-1 -translate-y-1/2 rounded-full"
           style={{ left: handleLeft }}
           animate={{
             opacity: handleOpacity,
