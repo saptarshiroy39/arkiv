@@ -38,7 +38,6 @@ ALLOWED_TYPES = {
     "csv",
     "txt",
     "md",
-    "json",
     "tex",
     "docx",
     "xlsx",

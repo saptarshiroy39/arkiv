@@ -1,11 +1,9 @@
+import pandas as pd
 from langchain_community.document_loaders import (
-    JSONLoader,
+    CSVLoader,
+    Docx2txtLoader,
     TextLoader,
-    UnstructuredCSVLoader,
-    UnstructuredExcelLoader,
-    UnstructuredMarkdownLoader,
     UnstructuredPowerPointLoader,
-    UnstructuredWordDocumentLoader,
 )
 from langchain_core.documents import Document
 from langchain_pymupdf4llm import PyMuPDF4LLMLoader
@@ -17,31 +15,28 @@ def read_pdf(path: str) -> list[Document]:
 
 # https://python.langchain.com/docs/integrations/document_loaders/csv
 def read_csv(path: str) -> list[Document]:
-    return UnstructuredCSVLoader(file_path=path, mode="elements", encoding="utf-8").load()
+    return CSVLoader(path, encoding="utf-8-sig", autodetect_encoding=True).load()
 
 # https://python.langchain.com/api_reference/community/document_loaders/langchain_community.document_loaders.text.TextLoader
 def read_txt(path: str) -> list[Document]:
-    return TextLoader(path, autodetect_encoding=True).load()
+    return TextLoader(path, encoding="utf-8", autodetect_encoding=True).load()
 
-# https://python.langchain.com/docs/integrations/document_loaders/unstructured_file/
+# https://python.langchain.com/api_reference/community/document_loaders/langchain_community.document_loaders.text.TextLoader
 def read_md(path: str) -> list[Document]:
-    return UnstructuredMarkdownLoader(path, encoding="utf-8").load()
-
-# https://python.langchain.com/docs/integrations/document_loaders/json
-def read_json(path: str) -> list[Document]:
-    return JSONLoader(file_path=path, jq_schema=".", text_content=False).load()
+    return TextLoader(path, encoding="utf-8", autodetect_encoding=True).load()
 
 # https://python.langchain.com/api_reference/community/document_loaders/langchain_community.document_loaders.text.TextLoader
 def read_tex(path: str) -> list[Document]:
-    return TextLoader(path, autodetect_encoding=True).load()
+    return TextLoader(path, encoding="utf-8", autodetect_encoding=True).load()
 
 # https://python.langchain.com/docs/integrations/document_loaders/microsoft_word
 def read_docx(path: str) -> list[Document]:
-    return UnstructuredWordDocumentLoader(path, mode="elements").load()
+    return Docx2txtLoader(path).load()
 
 # https://python.langchain.com/docs/integrations/document_loaders/microsoft_excel
 def read_xlsx(path: str) -> list[Document]:
-    return UnstructuredExcelLoader(path, mode="elements").load()
+    df = pd.read_excel(path).fillna("")
+    return [Document(page_content=df.to_markdown(index=False), metadata={"source": path})]
 
 # https://python.langchain.com/docs/integrations/document_loaders/microsoft_powerpoint
 def read_pptx(path: str) -> list[Document]:
@@ -53,7 +48,6 @@ LOADERS = {
     "csv": read_csv,
     "txt": read_txt,
     "md": read_md,
-    "json": read_json,
     "tex": read_tex,
     "docx": read_docx,
     "xlsx": read_xlsx,

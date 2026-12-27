@@ -1,15 +1,14 @@
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono } from "next/font/google";
+import { GeistMono } from "geist/font/mono";
+import { GeistSerif } from "geist/font/serif";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/swipe-toast";
 import { cn } from "@/lib/utils";
 import Figlet from "@/components/figlet";
 import "./globals.css";
-
-const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const viewport: Viewport = {
   themeColor: [
@@ -100,7 +99,11 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("h-full", "antialiased", "font-mono", geistMono.variable)}
+      className={cn(
+        "h-full font-mono antialiased",
+        GeistMono.variable,
+        GeistSerif.variable
+      )}
     >
       <body className="flex min-h-full flex-col">
         <ThemeProvider
@@ -109,11 +112,9 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <div className="flex min-h-screen w-full flex-col">
-            <Figlet />
-            <TooltipProvider delayDuration={0}>{children}</TooltipProvider>
-            <Toaster />
-          </div>
+          <Figlet />
+          <TooltipProvider delayDuration={0}>{children}</TooltipProvider>
+          <Toaster />
         </ThemeProvider>
         <Analytics />
         <SpeedInsights />

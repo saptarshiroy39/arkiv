@@ -191,14 +191,14 @@ export function PromptBar({
     <div
       ref={rootRef}
       className={cn(
-        "relative w-full rounded-xl border-0 bg-neutral-200/70 text-sm transition-colors focus-within:bg-neutral-200/90 hover:bg-neutral-200/90 dark:bg-neutral-800/80 dark:focus-within:bg-neutral-800/95 dark:hover:bg-neutral-800/95",
+        "border-border/40 bg-muted/70 focus-within:bg-muted/90 hover:bg-muted/90 dark:bg-muted/40 dark:focus-within:bg-muted/60 dark:hover:bg-muted/60 relative w-full rounded-xl border text-sm transition-colors",
         className
       )}
     >
       {paramsOpen && (
         <div
           ref={popoverRef}
-          className="text-foreground absolute bottom-[calc(100%+8px)] left-0 z-30 w-72 space-y-2 rounded-xl bg-neutral-200/90 p-2.5 shadow-none sm:w-80 dark:bg-neutral-800/95"
+          className="text-foreground bg-popover border-border absolute bottom-[calc(100%+8px)] left-0 z-30 w-[min(18rem,calc(100vw-2rem))] space-y-2 rounded-xl border p-2.5 shadow-md sm:w-80"
           role="dialog"
           aria-label="Parameters"
         >
@@ -217,7 +217,7 @@ export function PromptBar({
               type="button"
               onClick={() => onParamChange?.("top_k", DEFAULT_TOP_K)}
               title={`Reset Top-K (default: ${DEFAULT_TOP_K})`}
-              className="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer rounded-md p-1.5 transition-colors hover:bg-neutral-300/70 dark:hover:bg-neutral-700/70"
+              className="text-muted-foreground hover:text-foreground hover:bg-accent shrink-0 cursor-pointer rounded-md p-1.5 transition-colors"
             >
               <IconRotate2 size={13} stroke={2.5} />
             </button>
@@ -240,7 +240,7 @@ export function PromptBar({
                 onParamChange?.("temperature", DEFAULT_TEMPERATURE)
               }
               title={`Reset Temperature (default: ${DEFAULT_TEMPERATURE})`}
-              className="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer rounded-md p-1.5 transition-colors hover:bg-neutral-300/70 dark:hover:bg-neutral-700/70"
+              className="text-muted-foreground hover:text-foreground hover:bg-accent shrink-0 cursor-pointer rounded-md p-1.5 transition-colors"
             >
               <IconRotate2 size={13} stroke={2.5} />
             </button>
@@ -263,7 +263,7 @@ export function PromptBar({
                 onParamChange?.("score_threshold", DEFAULT_SCORE_THRESHOLD)
               }
               title={`Reset Similarity Threshold (default: ${DEFAULT_SCORE_THRESHOLD})`}
-              className="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer rounded-md p-1.5 transition-colors hover:bg-neutral-300/70 dark:hover:bg-neutral-700/70"
+              className="text-muted-foreground hover:text-foreground hover:bg-accent shrink-0 cursor-pointer rounded-md p-1.5 transition-colors"
             >
               <IconRotate2 size={13} stroke={2.5} />
             </button>
@@ -272,7 +272,7 @@ export function PromptBar({
       )}
 
       {showCommands && filteredCommands.length > 0 && (
-        <div className="bg-sidebar text-foreground absolute bottom-[calc(100%+8px)] left-0 z-20 w-64 space-y-0.5 rounded-xl p-1 shadow-none">
+        <div className="bg-popover text-popover-foreground border-border absolute bottom-[calc(100%+8px)] left-0 z-20 w-64 space-y-0.5 rounded-xl border p-1 shadow-md">
           {filteredCommands.map((cmd, idx) => (
             <button
               key={cmd.name}
@@ -281,14 +281,14 @@ export function PromptBar({
               className={cn(
                 "flex w-full cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs transition-colors",
                 idx === activeCommandIndex
-                  ? "bg-sidebar-accent text-foreground font-medium"
-                  : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
+                  ? "bg-accent text-accent-foreground font-medium"
+                  : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
               )}
             >
               <span className="text-primary font-mono font-bold">
                 {cmd.name}
               </span>
-              <span className="text-muted-foreground ml-2 truncate text-[10px]">
+              <span className="text-muted-foreground ml-2 truncate text-xs">
                 {cmd.description}
               </span>
             </button>
@@ -308,7 +308,7 @@ export function PromptBar({
             setActiveCommandIndex(0);
           }}
           onKeyDown={onKeyDown}
-          className="text-foreground placeholder:text-muted-foreground block w-full resize-none border-0 bg-transparent p-0 text-sm leading-relaxed [-ms-overflow-style:none] [scrollbar-width:none] focus:outline-none [&::-webkit-scrollbar]:hidden"
+          className="text-foreground placeholder:text-muted-foreground block w-full resize-none border-0 bg-transparent p-0 text-base leading-relaxed [-ms-overflow-style:none] [scrollbar-width:none] focus:outline-none sm:text-sm [&::-webkit-scrollbar]:hidden"
         />
 
         <div className="flex items-center gap-1 pt-1">
@@ -317,7 +317,7 @@ export function PromptBar({
               type="button"
               onClick={onSummarize}
               title="Summarize documents"
-              className="text-primary hover:text-primary/80 inline-flex size-7 cursor-pointer items-center justify-center rounded-md transition-colors"
+              className="text-primary hover:text-primary/80 inline-flex size-8 cursor-pointer items-center justify-center rounded-md transition-colors md:size-7"
             >
               <IconFileTextSpark size={18} />
             </button>
@@ -329,7 +329,7 @@ export function PromptBar({
             aria-expanded={paramsOpen}
             title="Adjust Top-K, Temperature & Similarity Threshold"
             className={cn(
-              "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-1.5 font-mono text-xs font-medium transition-colors",
+              "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-1.5 font-mono text-xs font-medium transition-colors md:h-7",
               paramsOpen
                 ? "text-primary"
                 : "text-muted-foreground hover:text-foreground"
@@ -337,13 +337,9 @@ export function PromptBar({
           >
             <IconAdjustmentsHorizontal
               size={18}
-              className={
-                paramsOpen
-                  ? "text-primary"
-                  : "text-muted-foreground"
-              }
+              className={paramsOpen ? "text-primary" : "text-muted-foreground"}
             />
-            <span>Parameters</span>
+            <span className="hidden sm:inline">Parameters</span>
           </button>
 
           <div className="flex-1" />
@@ -367,12 +363,12 @@ export function PromptBar({
               else send();
             }}
             className={cn(
-              "inline-flex size-7 items-center justify-center rounded-md transition-colors",
+              "inline-flex size-8 items-center justify-center rounded-md transition-colors md:size-7",
               busy
                 ? "bg-destructive text-destructive-foreground hover:bg-destructive/90 cursor-pointer"
                 : armed
                   ? "bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer"
-                  : "cursor-not-allowed bg-neutral-300/80 text-neutral-500 dark:bg-neutral-700/80 dark:text-neutral-400"
+                  : "bg-muted text-muted-foreground/60 cursor-not-allowed"
             )}
           >
             {busy ? (

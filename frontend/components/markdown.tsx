@@ -40,13 +40,8 @@ export function Markdown({ content, className }: MarkdownProps) {
         ]}
         components={{
           a: ({ href, children, ...props }) => {
-            if (
-              href?.startsWith("#citation-") ||
-              href?.startsWith("citation:")
-            ) {
-              const raw = href
-                .replace(/^#citation-/, "")
-                .replace(/^citation:/, "");
+            if (href?.startsWith("#citation-")) {
+              const raw = href.replace(/^#citation-/, "");
               const index = parseInt(raw || String(children), 10) || 1;
               return <Citation index={index} />;
             }
@@ -77,7 +72,7 @@ export function Markdown({ content, className }: MarkdownProps) {
               <code
                 {...clean(props)}
                 className={cn(
-                  "text-foreground bg-muted/50 rounded-sm px-1.5 py-0.5 font-mono text-sm",
+                  "text-foreground bg-muted/50 border-border/50 rounded-sm border px-1.5 py-0.5 font-mono text-[13px]",
                   className
                 )}
               >
@@ -115,7 +110,7 @@ export function Markdown({ content, className }: MarkdownProps) {
           th: (props) => (
             <th
               {...clean(props)}
-              className="text-foreground px-4 py-2.5 text-left font-semibold"
+              className="text-foreground px-4 py-2.5 text-left font-mono text-xs font-semibold tracking-wider uppercase"
             />
           ),
           td: (props) => (

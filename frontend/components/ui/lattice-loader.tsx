@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, type CSSProperties } from "react";
 
 type LatticeStatus = "working" | "done" | "error";
-type LatticePatternName = "spiral";
+type LatticeMark = "done" | "error" | "source";
 type LatticeGrid = 3;
 
 interface LatticeLoaderProps {
@@ -11,7 +11,7 @@ interface LatticeLoaderProps {
   doneLabel?: string;
   errorLabel?: string;
   status?: LatticeStatus;
-  pattern?: LatticePatternName;
+  mark?: LatticeMark;
   grid?: LatticeGrid;
   shape?: "square" | "round";
   color?: string;
@@ -36,9 +36,10 @@ const SPIRAL_PATTERN = {
   scale: 1.2,
 };
 
-const MARKS: Record<"done" | "error", number[]> = {
+const MARKS: Record<LatticeMark, number[]> = {
   done: [2, 3, 5, 7],
   error: [0, 2, 4, 6, 8],
+  source: [1, 3, 4, 5, 7],
 };
 
 const CELL =
@@ -73,18 +74,19 @@ export const LatticeLoader: React.FC<LatticeLoaderProps> = ({
   doneLabel = "Done in",
   errorLabel = "Failed after",
   status = "working",
+  mark,
   grid = 3,
   shape = "square",
-  color = "#8a8a8e",
-  doneColor = "#22c55e",
-  errorColor = "#ef4444",
+  color = "var(--muted-foreground, #8a8a8e)",
+  doneColor = "var(--success, #22c55e)",
+  errorColor = "var(--destructive, #ef4444)",
   cellSize = 6,
   gap = 2,
   fontSize = 14,
   step = 90,
   idleOpacity = 0.22,
   glow = false,
-  glowColor = "#8a8a8e",
+  glowColor = "var(--muted-foreground, #8a8a8e)",
   showTimer = true,
   elapsed,
   className = "",
@@ -94,7 +96,8 @@ export const LatticeLoader: React.FC<LatticeLoaderProps> = ({
   const cycle = Math.round(SPIRAL_PATTERN.loop * d);
 
   const timerRef = useRef<HTMLSpanElement>(null);
-  const mark = status === "error" ? "error" : "done";
+  const activeMark: LatticeMark =
+    mark ?? (status === "error" ? "error" : "done");
 
   useEffect(() => {
     if (elapsed != null) {
@@ -160,12 +163,15 @@ export const LatticeLoader: React.FC<LatticeLoaderProps> = ({
             <span
               key={i}
               className={`${CELL} [opacity:var(--ll-idle)] [transition:opacity_200ms_ease,background-color_200ms_ease] data-[on]:[opacity:var(--ll-peak)] data-[on]:[background:var(--ll-mark)] group-data-[glow]:data-[on]:[box-shadow:0_0_calc(var(--ll-cell)*1.2)_calc(var(--ll-cell)*0.12)_var(--ll-mark-glow)]`}
-              data-on={MARKS[mark].includes(i) ? "" : undefined}
+              data-on={MARKS[activeMark].includes(i) ? "" : undefined}
             />
           ))}
         </span>
       </span>
-      <span className="relative inline-block font-medium" aria-hidden="true">
+      <span
+        className="relative inline-block font-serif font-normal"
+        aria-hidden="true"
+      >
         <span
           className="ll-text absolute top-0 left-0 whitespace-nowrap opacity-0 [filter:blur(2px)] [transition:opacity_200ms_ease,filter_200ms_ease] data-[active]:static data-[active]:opacity-100 data-[active]:[filter:blur(0)]"
           data-active={status === "working" ? "" : undefined}
@@ -173,13 +179,13 @@ export const LatticeLoader: React.FC<LatticeLoaderProps> = ({
           {label}
         </span>
         <span
-          className="ll-text absolute top-0 left-0 whitespace-nowrap opacity-0 [filter:blur(2px)] [transition:opacity_200ms_ease,filter_200ms_ease] data-[active]:static data-[active]:opacity-100 data-[active]:[filter:blur(0)]"
+          className="ll-text text-primary absolute top-0 left-0 whitespace-nowrap opacity-0 [filter:blur(2px)] [transition:opacity_200ms_ease,filter_200ms_ease] data-[active]:static data-[active]:opacity-100 data-[active]:[filter:blur(0)]"
           data-active={status === "done" ? "" : undefined}
         >
           {doneLabel}
         </span>
         <span
-          className="ll-text absolute top-0 left-0 whitespace-nowrap opacity-0 [filter:blur(2px)] [transition:opacity_200ms_ease,filter_200ms_ease] data-[active]:static data-[active]:opacity-100 data-[active]:[filter:blur(0)]"
+          className="ll-text text-destructive absolute top-0 left-0 whitespace-nowrap opacity-0 [filter:blur(2px)] [transition:opacity_200ms_ease,filter_200ms_ease] data-[active]:static data-[active]:opacity-100 data-[active]:[filter:blur(0)]"
           data-active={status === "error" ? "" : undefined}
         >
           {errorLabel}

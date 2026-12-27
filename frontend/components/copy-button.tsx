@@ -28,14 +28,14 @@ export function CopyButton({ content, className }: CopyButtonProps) {
       variant="ghost"
       size="icon"
       className={cn(
-        "text-muted-foreground hover:text-foreground size-7 rounded-md",
+        "text-muted-foreground hover:text-foreground size-8 rounded-md md:size-7",
         className
       )}
       onClick={handleCopy}
       title="Copy to clipboard"
     >
       {copied ? (
-        <IconCheck size={16} className="text-green-500" />
+        <IconCheck size={16} className="text-success" />
       ) : (
         <IconCopy size={16} />
       )}

@@ -16,24 +16,19 @@ import {
   useReducedMotion,
   useTransform,
 } from "motion/react";
-import {
-  IconSquareCheck,
-  IconInfoSquare,
-  IconAlertSquare,
-  IconX,
-} from "@tabler/icons-react";
+import { IconAlertSquare, IconX } from "@tabler/icons-react";
 
-export type SwipeToastCloseReason =
+type SwipeToastCloseReason =
   | "timeout"
   | "swipe"
   | "action"
   | "close"
   | "escape"
   | "programmatic";
-export type SwipeToastFuse = "bottom" | "top" | "none";
-export type SwipeToastPhase = "open" | "closing" | "gone";
+type SwipeToastFuse = "bottom" | "top" | "none";
+type SwipeToastPhase = "open" | "closing" | "gone";
 
-export interface SwipeToastProps {
+interface SwipeToastProps {
   title?: ReactNode;
   description?: ReactNode;
   icon?: ReactNode;
@@ -96,7 +91,7 @@ const velocityOf = (hist: Sample[]) => {
   return performance.now() - t1 > 100 ? 0 : (y1 - y0) / Math.max(1, t1 - t0);
 };
 
-export const SwipeToast: React.FC<SwipeToastProps> = ({
+const SwipeToast: React.FC<SwipeToastProps> = ({
   title = "Notification",
   description = "",
   icon,
@@ -106,7 +101,7 @@ export const SwipeToast: React.FC<SwipeToastProps> = ({
   onClose,
   background = "var(--sidebar-accent)",
   color = "var(--foreground)",
-  fuseColor = "#10b981",
+  fuseColor = "var(--primary)",
   width = 356,
   radius = 8,
   slideMs = 400,
@@ -466,11 +461,9 @@ export const SwipeToast: React.FC<SwipeToastProps> = ({
   );
 };
 
-export default SwipeToast;
+type ToastType = "default" | "error";
 
-export type ToastType = "default" | "success" | "error" | "info" | "warning";
-
-export interface ToastOptions {
+interface ToastOptions {
   description?: ReactNode;
   icon?: ReactNode;
   action?: {
@@ -484,7 +477,7 @@ export interface ToastOptions {
   radius?: number;
 }
 
-export interface ToastItem extends ToastOptions {
+interface ToastItem extends ToastOptions {
   id: string;
   title: ReactNode;
   type: ToastType;
@@ -499,7 +492,7 @@ function emit() {
   listeners.forEach((listener) => listener([...toasts]));
 }
 
-export function dismissToast(id: string) {
+function dismissToast(id: string) {
   toasts = toasts.filter((t) => t.id !== id);
   emit();
 }
@@ -522,33 +515,14 @@ function createToast(
   return id;
 }
 
-export const toast = (title: ReactNode, options?: ToastOptions) =>
-  createToast(title, "default", options);
-
-toast.success = (title: ReactNode, options?: ToastOptions) =>
-  createToast(title, "success", options);
-
-toast.error = (title: ReactNode, options?: ToastOptions) =>
-  createToast(title, "error", options);
-
-toast.info = (title: ReactNode, options?: ToastOptions) =>
-  createToast(title, "info", options);
-
-toast.warning = (title: ReactNode, options?: ToastOptions) =>
-  createToast(title, "warning", options);
-
-toast.dismiss = (id?: string) => {
-  if (id) {
-    dismissToast(id);
-  } else {
-    toasts = [];
-    emit();
-  }
+export const toast = {
+  error: (title: ReactNode, options?: ToastOptions) =>
+    createToast(title, "error", options),
 };
 
 const emptySnapshot: ToastItem[] = [];
 
-export function useToasts() {
+function useToasts() {
   return useSyncExternalStore(
     (onStoreChange) => {
       listeners.add(onStoreChange);
@@ -574,24 +548,10 @@ export function Toaster() {
     >
       {toastList.map((t) => {
         let icon = t.icon;
-        if (!icon) {
-          if (t.type === "success") {
-            icon = (
-              <IconSquareCheck className="size-4.5 shrink-0 text-emerald-500" />
-            );
-          } else if (t.type === "error") {
-            icon = (
-              <IconAlertSquare className="text-destructive size-4.5 shrink-0" />
-            );
-          } else if (t.type === "warning") {
-            icon = (
-              <IconAlertSquare className="size-4.5 shrink-0 text-amber-500" />
-            );
-          } else if (t.type === "info") {
-            icon = (
-              <IconInfoSquare className="text-primary size-4.5 shrink-0 dark:text-emerald-400" />
-            );
-          }
+        if (!icon && t.type === "error") {
+          icon = (
+            <IconAlertSquare className="text-destructive size-4.5 shrink-0" />
+          );
         }
 
         const actionLabel = t.action?.label ?? t.actionLabel;

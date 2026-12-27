@@ -14,7 +14,7 @@ export default function NotFound() {
       <div className="w-full max-w-xl py-6">
         <MorphingText
           texts={["404", "Not Found"]}
-          className="text-primary font-mono font-bold"
+          className="text-primary font-serif font-normal"
         />
       </div>
       <Button

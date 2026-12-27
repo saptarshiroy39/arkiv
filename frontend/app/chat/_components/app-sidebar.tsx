@@ -1,5 +1,8 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+import { useParams, useRouter } from "next/navigation";
+import Image from "next/image";
 import { IconPlus, IconTrash, IconCheck } from "@tabler/icons-react";
 import { Blocks } from "loading-dev";
 import { Button } from "@/components/ui/button";
@@ -17,35 +20,49 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
-import { ChatSession } from "@/app/chat/types";
-import { useEffect, useRef } from "react";
 import { HoldButton } from "@/components/ui/hold-button";
 import { useChat } from "./chat-context";
 
-interface AppSidebarProps {
-  chats: ChatSession[];
-  activeChatId: string | null;
-  onChatSelect: (id: string) => void;
-  onNewChat: () => void;
-  onDeleteAll: () => void;
-  onDeleteChat: (id: string) => void;
-  isLoading?: boolean;
-  deletingChatId?: string | null;
-}
+export function AppSidebar() {
+  const params = useParams();
+  const router = useRouter();
+  const activeChatId = (params.id as string[] | undefined)?.[0] ?? null;
 
-export function AppSidebar({
-  chats,
-  activeChatId,
-  onChatSelect,
-  onNewChat,
-  onDeleteAll,
-  onDeleteChat,
-  isLoading,
-  deletingChatId,
-}: AppSidebarProps) {
-  const { state, open, isMobile, setOpen } = useSidebar();
+  const { state, open, isMobile, setOpen, setOpenMobile } = useSidebar();
   const isCollapsed = state === "collapsed" && !isMobile;
-  const { isDeletingAll } = useChat();
+  const {
+    chats,
+    isLoadingChats,
+    isDeletingAll,
+    deletingChatId,
+    deleteChat,
+    deleteAllChats,
+  } = useChat();
+
+  const handleChatSelect = (id: string) => {
+    router.push(`/chat/${id}`);
+    if (isMobile) setOpenMobile(false);
+  };
+
+  const handleNewChat = () => {
+    router.push("/chat");
+    if (isMobile) setOpenMobile(false);
+  };
+
+  const handleDeleteChat = async (id: string) => {
+    try {
+      await deleteChat(id);
+      if (activeChatId === id) {
+        handleNewChat();
+      }
+    } catch {}
+  };
+
+  const handleDeleteAll = async () => {
+    await deleteAllChats(() => {
+      handleNewChat();
+    });
+  };
 
   const openRef = useRef(open);
   useEffect(() => {
@@ -87,20 +104,56 @@ export function AppSidebar({
           isCollapsed && "h-auto flex-col gap-2 px-0 pt-2 pb-0"
         )}
       >
-        <SidebarTrigger className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground size-7 rounded-md transition-colors [&_svg]:size-5" />
-        <ThemeToggle
-          className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground flex size-7 items-center justify-center rounded-md transition-colors"
-          title={isCollapsed ? "Toggle theme" : undefined}
-        />
+        <div
+          className={cn(
+            "group/logo relative flex items-center",
+            !isCollapsed && "gap-2"
+          )}
+        >
+          <div className="relative flex size-7 shrink-0 items-center justify-center">
+            <Image
+              src="/logo.png"
+              alt="Arkiv Logo"
+              height={28}
+              width={28}
+              priority
+              className={cn(
+                "size-7 object-contain transition-all duration-200",
+                !isMobile &&
+                  "group-focus-within/logo:scale-75 group-focus-within/logo:opacity-0 group-hover/logo:scale-75 group-hover/logo:opacity-0"
+              )}
+            />
+            {!isMobile && (
+              <SidebarTrigger
+                title={isCollapsed ? "Open sidebar" : "Collapse sidebar"}
+                className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground absolute inset-0 size-7 scale-75 rounded-md opacity-0 transition-all duration-200 group-focus-within/logo:scale-100 group-focus-within/logo:opacity-100 group-hover/logo:scale-100 group-hover/logo:opacity-100 [&_svg]:size-5"
+              />
+            )}
+          </div>
+          {!isCollapsed && (
+            <span className="font-mono text-xl leading-none font-bold">
+              ARKIV
+            </span>
+          )}
+        </div>
+        <div className="flex items-center gap-1">
+          <ThemeToggle
+            className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground flex size-7 items-center justify-center rounded-md transition-colors"
+            title={isCollapsed ? "Toggle theme" : undefined}
+          />
+          {isMobile && (
+            <SidebarTrigger className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground size-7 rounded-md transition-colors [&_svg]:size-5" />
+          )}
+        </div>
       </SidebarHeader>
       <SidebarContent
         className={cn("space-y-4 p-2", isCollapsed && "space-y-2 px-1 pt-2")}
       >
         <Button
-          onClick={onNewChat}
+          onClick={handleNewChat}
           variant="ghost"
           className={cn(
-            "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-10 w-full justify-start gap-3 rounded-lg px-2 text-sm font-bold transition-all",
+            "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-10 w-full justify-start gap-3 rounded-lg px-2 font-serif text-sm font-normal transition-all",
             isCollapsed && "mx-auto size-7 justify-center rounded-md p-0"
           )}
           title={isCollapsed ? "NEW CHAT" : undefined}
@@ -111,18 +164,14 @@ export function AppSidebar({
 
         {!isCollapsed && (
           <div className="mt-2 space-y-1">
-            <p className="text-muted-foreground px-2 text-[10px] font-medium tracking-wider uppercase">
+            <p className="text-muted-foreground px-2 font-serif text-xs font-normal tracking-wider uppercase">
               RECENT CHATS
             </p>
             <SidebarMenu>
-              {isLoading ? (
+              {isLoadingChats ? (
                 <div className="flex flex-col items-center justify-center gap-3 py-8">
-                  <Blocks
-                    size={24}
-                    sweep="diagonal"
-                    className="text-primary"
-                  />
-                  <p className="text-muted-foreground animate-pulse text-[10px] font-medium tracking-wider uppercase">
+                  <Blocks size={24} sweep="diagonal" className="text-primary" />
+                  <p className="text-muted-foreground animate-pulse text-xs font-medium tracking-wider uppercase">
                     Loading chats...
                   </p>
                 </div>
@@ -132,7 +181,7 @@ export function AppSidebar({
                     <SidebarMenuItem key={chat.id}>
                       <SidebarMenuButton
                         isActive={activeChatId === chat.id}
-                        onClick={() => onChatSelect(chat.id)}
+                        onClick={() => handleChatSelect(chat.id)}
                         className={cn(
                           "h-10 rounded-lg px-2 text-sm transition-colors",
                           "font-normal data-active:bg-transparent data-active:font-normal",
@@ -152,7 +201,7 @@ export function AppSidebar({
                         )}
                         onClick={(e) => {
                           e.stopPropagation();
-                          onDeleteChat(chat.id);
+                          handleDeleteChat(chat.id);
                         }}
                         disabled={deletingChatId === chat.id}
                       >
@@ -197,7 +246,7 @@ export function AppSidebar({
             isCollapsed && "mx-auto size-7 justify-center rounded-md p-0"
           )}
           title={isCollapsed ? "HOLD TO DELETE ALL" : undefined}
-          onHold={onDeleteAll}
+          onHold={handleDeleteAll}
         >
           {isCollapsed ? "" : isDeletingAll ? "DELETING..." : "DELETE ALL"}
         </HoldButton>

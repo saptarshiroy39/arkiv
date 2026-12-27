@@ -3,6 +3,7 @@
 import { useRef, useState, DragEvent } from "react";
 import { IconUpload } from "@tabler/icons-react";
 import { Card } from "@/components/ui/card";
+import { ACCEPTED_FILE_TYPES } from "@/app/chat/utils";
 import { cn } from "@/lib/utils";
 
 interface UploadViewProps {
@@ -36,12 +37,10 @@ export function UploadView({ onUpload }: UploadViewProps) {
   };
 
   return (
-    <div className="bg-sidebar flex min-h-0 flex-1 flex-col items-center justify-center space-y-6 overflow-y-auto p-4 text-center sm:p-8">
-      <div className="mb-6 sm:mb-10">
-        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">
-          Let&apos;s get to work...
-        </h2>
-      </div>
+    <div className="bg-sidebar flex min-h-0 flex-1 flex-col items-center justify-center gap-6 overflow-y-auto p-4 text-center sm:p-8">
+      <h2 className="font-serif text-3xl font-normal tracking-tight sm:text-4xl">
+        {"Let's get to work..."}
+      </h2>
 
       <input
         type="file"
@@ -52,7 +51,7 @@ export function UploadView({ onUpload }: UploadViewProps) {
           onUpload(e.target.files);
           e.target.value = "";
         }}
-        accept=".pdf,.csv,.txt,.md,.json,.tex,.docx,.xlsx,.pptx"
+        accept={ACCEPTED_FILE_TYPES}
       />
 
       <Card
@@ -61,7 +60,7 @@ export function UploadView({ onUpload }: UploadViewProps) {
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={cn(
-          "hover:bg-accent/50 group flex aspect-video w-[90%] max-w-md cursor-pointer flex-col items-center justify-center gap-4 rounded-xl border-2 border-dashed ring-0 transition-all sm:aspect-2/1 sm:w-full sm:max-w-2xl",
+          "hover:bg-accent/50 group flex aspect-auto min-h-[220px] w-[90%] max-w-md cursor-pointer flex-col items-center justify-center gap-4 rounded-xl border-2 border-dashed ring-0 transition-all sm:aspect-2/1 sm:w-full sm:max-w-2xl",
           isDragging && "border-primary bg-primary/5"
         )}
       >
@@ -69,11 +68,12 @@ export function UploadView({ onUpload }: UploadViewProps) {
           <IconUpload className="size-8" />
         </div>
         <div className="space-y-2">
-          <p className="text-base font-semibold sm:text-lg">
-            Click or drag files here
+          <p className="font-serif text-lg font-normal sm:text-xl">
+            <span className="sm:hidden">Tap to upload files</span>
+            <span className="hidden sm:inline">Click or drag files here</span>
           </p>
           <div className="text-muted-foreground space-y-1 text-xs sm:text-sm">
-            <p>PDF, CSV, TXT, MD, JSON, TEX, DOCX, XLSX, PPTX</p>
+            <p>PDF, CSV, TXT, MD, TEX, DOCX, XLSX, PPTX</p>
             <p>(Up to 6 files • Max 5MB per file)</p>
           </div>
         </div>

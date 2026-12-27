@@ -120,7 +120,7 @@ const clock = (ms: number) => {
 export const VoicePill: React.FC<VoicePillProps> = ({
   listening = false,
   disabled = false,
-  size = 28,
+  size,
   title,
   onStart,
   onStop,
@@ -176,7 +176,8 @@ export const VoicePill: React.FC<VoicePillProps> = ({
           timeRef.current.textContent = text;
       }
       if (waveRef.current) {
-        const waveColor = getComputedStyle(waveRef.current).color || "#10b981";
+        const waveColor =
+          getComputedStyle(waveRef.current).color || "currentColor";
         drawWave(s, waveRef.current, s.env, waveColor);
       }
       s.raf = requestAnimationFrame(frame);
@@ -224,17 +225,16 @@ export const VoicePill: React.FC<VoicePillProps> = ({
       data-state={listening ? "listening" : "idle"}
       style={
         {
-          width: `${size}px`,
-          height: `${size}px`,
+          ...(size !== undefined
+            ? { width: `${size}px`, height: `${size}px` }
+            : {}),
           "--vp-extra": `${extra}px`,
         } as CSSProperties
       }
       className={cn(
-        "group relative isolate inline-grid cursor-pointer place-items-center rounded-md border-0 p-0 outline-none select-none",
-        "hover:text-foreground bg-neutral-300/80 text-neutral-600 hover:bg-neutral-300",
-        "dark:hover:text-foreground dark:bg-neutral-700/80 dark:text-neutral-300 dark:hover:bg-neutral-700",
-        "data-[state=listening]:z-10 data-[state=listening]:bg-neutral-300 data-[state=listening]:dark:bg-neutral-700",
-        "data-[state=listening]:text-primary data-[state=listening]:dark:text-emerald-400",
+        "group relative isolate inline-grid size-8 cursor-pointer place-items-center rounded-md border-0 p-0 outline-none select-none md:size-7",
+        "bg-muted text-muted-foreground hover:bg-accent hover:text-foreground",
+        "data-[state=listening]:bg-accent data-[state=listening]:text-primary data-[state=listening]:z-10",
         "transition-colors disabled:pointer-events-none disabled:cursor-default disabled:opacity-55",
         className
       )}
@@ -243,7 +243,7 @@ export const VoicePill: React.FC<VoicePillProps> = ({
       <span
         className={cn(
           "pointer-events-none absolute inset-0 -left-[var(--vp-extra)] rounded-md",
-          "bg-neutral-300 dark:bg-neutral-700",
+          "bg-accent",
           "transition-[clip-path] duration-200 ease-out",
           "group-data-[state=idle]:[clip-path:inset(0_0_0_var(--vp-extra)_round_8px)]",
           "group-data-[state=listening]:[clip-path:inset(0_0_0_0_round_8px)]"
@@ -276,7 +276,7 @@ export const VoicePill: React.FC<VoicePillProps> = ({
       </span>
 
       {/* Mic Icon & Stop Mark */}
-      <span className="relative grid size-7 place-items-center">
+      <span className="relative grid size-full place-items-center">
         <span
           className={cn(
             "inline-flex transition-all duration-200 [grid-area:1/1]",
@@ -287,7 +287,7 @@ export const VoicePill: React.FC<VoicePillProps> = ({
         </span>
         <span
           className={cn(
-            "bg-primary size-2.5 rounded-[2px] [grid-area:1/1] dark:bg-emerald-400",
+            "bg-primary size-2.5 rounded-[2px] [grid-area:1/1]",
             "scale-50 opacity-0 transition-all duration-200",
             "group-data-[state=listening]:scale-100 group-data-[state=listening]:opacity-100"
           )}

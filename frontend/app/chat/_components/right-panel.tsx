@@ -35,13 +35,10 @@ export function RightPanel({ files, onClose, isOpen }: RightPanelProps) {
               <Icon size={20} />
             </div>
             <div className="min-w-0 flex-1">
-              <p
-                className="truncate text-xs font-medium"
-                title={file.name}
-              >
+              <p className="truncate text-xs font-medium" title={file.name}>
                 {truncateFileName(file.name, 25)}
               </p>
-              <p className="text-muted-foreground mt-1 text-[10px] tracking-wider uppercase">
+              <p className="text-muted-foreground mt-1 text-xs tracking-wider uppercase tabular-nums">
                 {formatFileSize(file.size)}
               </p>
             </div>
@@ -60,21 +57,19 @@ export function RightPanel({ files, onClose, isOpen }: RightPanelProps) {
           showCloseButton={false}
         >
           <div className="flex h-14 shrink-0 items-center justify-between p-4">
-            <SheetTitle className="text-sm font-bold normal-case tracking-normal">
+            <SheetTitle className="font-serif text-sm font-normal tracking-normal normal-case">
               {files.length} File(s)
             </SheetTitle>
             <Button
               variant="ghost"
               size="icon"
               onClick={onClose}
-              className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground size-7 rounded-md transition-colors"
+              className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground size-8 rounded-md transition-colors md:size-7"
             >
               <IconFilesOff size={20} />
             </Button>
           </div>
-          <ScrollArea className="flex-1 p-2">
-            {fileListContent}
-          </ScrollArea>
+          <ScrollArea className="flex-1 p-2">{fileListContent}</ScrollArea>
         </SheetContent>
       </Sheet>
     );
@@ -87,31 +82,31 @@ export function RightPanel({ files, onClose, isOpen }: RightPanelProps) {
     >
       <div
         className={cn(
-          "relative hidden w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-in-out md:block",
+          "relative hidden w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear md:block",
           !isOpen && "w-0"
         )}
       />
 
       <aside
         className={cn(
-          "bg-sidebar md:bg-sidebar/80 fixed inset-y-0 right-0 z-50 flex h-svh w-[85vw] flex-col border-l transition-[left,right,width] duration-200 ease-in-out sm:w-(--sidebar-width) md:z-10",
+          "bg-sidebar/80 fixed inset-y-0 right-0 z-50 flex h-dvh w-[85vw] flex-col border-l transition-[left,right,width] duration-200 ease-linear sm:w-(--sidebar-width) md:z-10",
           !isOpen && "-right-full sm:-right-(--sidebar-width)"
         )}
       >
         <div className="flex h-14 shrink-0 items-center justify-between p-4">
-          <h2 className="text-sm font-bold">{files.length} File(s)</h2>
+          <h2 className="font-serif text-sm font-normal">
+            {files.length} File(s)
+          </h2>
           <Button
             variant="ghost"
             size="icon"
             onClick={onClose}
-            className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground size-7 rounded-md transition-colors"
+            className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground size-8 rounded-md transition-colors md:size-7"
           >
             <IconFilesOff size={20} />
           </Button>
         </div>
-        <ScrollArea className="flex-1 p-2">
-          {fileListContent}
-        </ScrollArea>
+        <ScrollArea className="flex-1 p-2">{fileListContent}</ScrollArea>
       </aside>
     </div>
   );
