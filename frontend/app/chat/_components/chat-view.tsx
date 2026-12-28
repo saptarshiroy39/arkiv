@@ -129,7 +129,7 @@ export function ChatView({
                   scrollAnchor={false}
                   className="animate-in fade-in slide-in-from-bottom-2 flex w-full flex-col items-start duration-300"
                 >
-                  <div className="flex items-center rounded-md bg-transparent py-2.5 text-sm leading-relaxed">
+                  <div className="mb-2.5 flex items-center bg-transparent">
                     <LatticeLoader
                       status={askingStatus?.status ?? "working"}
                       elapsed={askingStatus?.elapsed}

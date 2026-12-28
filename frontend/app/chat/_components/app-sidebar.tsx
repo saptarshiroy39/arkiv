@@ -12,13 +12,10 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarMenuAction,
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { HookSidebar } from "@/components/ui/hook-sidebar";
 import { cn } from "@/lib/utils";
 import { HoldButton } from "@/components/ui/hold-button";
 import { useChat } from "./chat-context";
@@ -38,11 +35,6 @@ export function AppSidebar() {
     deleteChat,
     deleteAllChats,
   } = useChat();
-
-  const handleChatSelect = (id: string) => {
-    router.push(`/chat/${id}`);
-    if (isMobile) setOpenMobile(false);
-  };
 
   const handleNewChat = () => {
     router.push("/chat");
@@ -153,7 +145,7 @@ export function AppSidebar() {
           onClick={handleNewChat}
           variant="ghost"
           className={cn(
-            "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-10 w-full justify-start gap-3 rounded-lg px-2 font-serif text-sm font-normal transition-all",
+            "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-10 w-full justify-start gap-3 rounded-lg px-2 font-sans text-sm font-bold transition-all",
             isCollapsed && "mx-auto size-7 justify-center rounded-md p-0"
           )}
           title={isCollapsed ? "NEW CHAT" : undefined}
@@ -163,69 +155,74 @@ export function AppSidebar() {
         </Button>
 
         {!isCollapsed && (
-          <div className="mt-2 space-y-1">
-            <p className="text-muted-foreground px-2 font-serif text-xs font-normal tracking-wider uppercase">
-              RECENT CHATS
-            </p>
-            <SidebarMenu>
-              {isLoadingChats ? (
+          <div className="mt-2 px-2">
+            {isLoadingChats ? (
+              <>
+                <p className="text-muted-foreground pb-2 pr-2 pl-0.5 font-sans text-xs font-bold tracking-wider">
+                  RECENT CHATS
+                </p>
                 <div className="flex flex-col items-center justify-center gap-3 py-8">
                   <Blocks size={24} sweep="diagonal" className="text-primary" />
-                  <p className="text-muted-foreground animate-pulse text-xs font-medium tracking-wider uppercase">
+                  <p className="text-muted-foreground animate-pulse font-sans text-xs font-medium tracking-wider uppercase">
                     Loading chats...
                   </p>
                 </div>
-              ) : (
-                <>
-                  {chats.map((chat) => (
-                    <SidebarMenuItem key={chat.id}>
-                      <SidebarMenuButton
-                        isActive={activeChatId === chat.id}
-                        onClick={() => handleChatSelect(chat.id)}
-                        className={cn(
-                          "h-10 rounded-lg px-2 text-sm transition-colors",
-                          "font-normal data-active:bg-transparent data-active:font-normal",
-                          activeChatId === chat.id
-                            ? "text-primary"
-                            : "text-muted-foreground hover:text-foreground"
-                        )}
-                      >
-                        <span>{chat.title}</span>
-                      </SidebarMenuButton>
-                      <SidebarMenuAction
-                        className={cn(
-                          "hover:text-destructive size-7 rounded-md hover:bg-transparent data-active:bg-transparent",
-                          deletingChatId === chat.id
-                            ? "text-destructive"
-                            : "text-muted-foreground"
-                        )}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDeleteChat(chat.id);
-                        }}
-                        disabled={deletingChatId === chat.id}
-                      >
-                        {deletingChatId === chat.id ? (
-                          <Blocks
-                            size={14}
-                            sweep="diagonal"
-                            className="text-destructive"
-                          />
-                        ) : (
-                          <IconTrash size={16} />
-                        )}
-                        <span className="sr-only">Delete Chat</span>
-                      </SidebarMenuAction>
-                    </SidebarMenuItem>
-                  ))}
-                  {chats.length === 0 && (
-                    <p className="text-muted-foreground px-2 py-4 text-center text-xs italic">
-                      No chats yet
-                    </p>
-                  )}
-                </>
-              )}
-            </SidebarMenu>
+              </>
+            ) : chats.length === 0 ? (
+              <>
+                <p className="text-muted-foreground pb-2 pr-2 pl-0.5 font-sans text-xs font-bold tracking-wider">
+                  RECENT CHATS
+                </p>
+                <p className="text-muted-foreground px-2 py-4 text-center font-sans text-xs italic">
+                  No chats yet
+                </p>
+              </>
+            ) : (
+              <HookSidebar
+                label="RECENT CHATS"
+                color="var(--primary)"
+                value={
+                  activeChatId
+                    ? chats.findIndex((c) => c.id === activeChatId)
+                    : -1
+                }
+                onChange={() => {
+                  if (isMobile) setOpenMobile(false);
+                }}
+                items={chats.map((chat) => ({
+                  label: chat.title,
+                  href: `/chat/${chat.id}`,
+                  action: (
+                    <button
+                      type="button"
+                      aria-label="Delete Chat"
+                      title="Delete chat"
+                      disabled={deletingChatId === chat.id}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteChat(chat.id);
+                      }}
+                      className={cn(
+                        "flex size-7 shrink-0 items-center justify-center rounded-md transition-colors",
+                        deletingChatId === chat.id
+                          ? "text-destructive"
+                          : "text-muted-foreground hover:text-destructive"
+                      )}
+                    >
+                      {deletingChatId === chat.id ? (
+                        <Blocks
+                          size={14}
+                          sweep="diagonal"
+                          className="text-destructive"
+                        />
+                      ) : (
+                        <IconTrash size={16} />
+                      )}
+                    </button>
+                  ),
+                }))}
+              />
+            )}
           </div>
         )}
       </SidebarContent>

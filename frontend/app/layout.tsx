@@ -1,6 +1,7 @@
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
+import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { GeistSerif } from "geist/font/serif";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -101,6 +102,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={cn(
         "h-full font-mono antialiased",
+        GeistSans.variable,
         GeistMono.variable,
         GeistSerif.variable
       )}

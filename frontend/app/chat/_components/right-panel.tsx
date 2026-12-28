@@ -57,7 +57,7 @@ export function RightPanel({ files, onClose, isOpen }: RightPanelProps) {
           showCloseButton={false}
         >
           <div className="flex h-14 shrink-0 items-center justify-between p-4">
-            <SheetTitle className="font-serif text-sm font-normal tracking-normal normal-case">
+            <SheetTitle className="font-sans text-base font-bold tracking-normal normal-case">
               {files.length} File(s)
             </SheetTitle>
             <Button
@@ -94,7 +94,7 @@ export function RightPanel({ files, onClose, isOpen }: RightPanelProps) {
         )}
       >
         <div className="flex h-14 shrink-0 items-center justify-between p-4">
-          <h2 className="font-serif text-sm font-normal">
+          <h2 className="font-sans text-base font-bold">
             {files.length} File(s)
           </h2>
           <Button

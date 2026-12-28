@@ -420,7 +420,7 @@ export default function ChatPage() {
     return (
       <div className="bg-sidebar flex flex-1 flex-col items-center justify-center gap-4">
         <Blocks size={32} sweep="diagonal" className="text-primary" />
-        <p className="text-muted-foreground animate-pulse text-sm font-medium">
+        <p className="text-muted-foreground animate-pulse font-sans text-sm font-medium">
           Initializing session...
         </p>
       </div>

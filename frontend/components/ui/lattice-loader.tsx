@@ -123,7 +123,7 @@ export const LatticeLoader: React.FC<LatticeLoaderProps> = ({
   return (
     <span
       role="status"
-      className={`ll-root group relative inline-flex items-center [gap:calc(var(--ll-font)*0.625)] [font-family:inherit] [font-size:var(--ll-font)] leading-none [color:var(--ll-color)]${className ? ` ${className}` : ""}`}
+      className={`ll-root group relative inline-flex items-center gap-2 [font-family:inherit] [font-size:var(--ll-font)] leading-none [color:var(--ll-color)]${className ? ` ${className}` : ""}`}
       data-status={status}
       data-shape={shape}
       data-glow={glow ? "" : undefined}
@@ -168,38 +168,40 @@ export const LatticeLoader: React.FC<LatticeLoaderProps> = ({
           ))}
         </span>
       </span>
-      <span
-        className="relative inline-block font-serif font-normal"
-        aria-hidden="true"
-      >
+      <span className="inline-flex items-baseline gap-1.5 leading-none">
         <span
-          className="ll-text absolute top-0 left-0 whitespace-nowrap opacity-0 [filter:blur(2px)] [transition:opacity_200ms_ease,filter_200ms_ease] data-[active]:static data-[active]:opacity-100 data-[active]:[filter:blur(0)]"
-          data-active={status === "working" ? "" : undefined}
-        >
-          {label}
-        </span>
-        <span
-          className="ll-text text-primary absolute top-0 left-0 whitespace-nowrap opacity-0 [filter:blur(2px)] [transition:opacity_200ms_ease,filter_200ms_ease] data-[active]:static data-[active]:opacity-100 data-[active]:[filter:blur(0)]"
-          data-active={status === "done" ? "" : undefined}
-        >
-          {doneLabel}
-        </span>
-        <span
-          className="ll-text text-destructive absolute top-0 left-0 whitespace-nowrap opacity-0 [filter:blur(2px)] [transition:opacity_200ms_ease,filter_200ms_ease] data-[active]:static data-[active]:opacity-100 data-[active]:[filter:blur(0)]"
-          data-active={status === "error" ? "" : undefined}
-        >
-          {errorLabel}
-        </span>
-      </span>
-      {showTimer ? (
-        <span
-          ref={timerRef}
-          className="font-mono [font-size:calc(var(--ll-font)*0.875)] tabular-nums opacity-60"
+          className="relative inline-block font-sans leading-none font-bold"
           aria-hidden="true"
         >
-          {elapsed != null ? fmt(Math.round(elapsed * 10)) : "0.0s"}
+          <span
+            className="ll-text absolute top-0 left-0 whitespace-nowrap opacity-0 [filter:blur(2px)] [transition:opacity_200ms_ease,filter_200ms_ease] data-[active]:static data-[active]:opacity-100 data-[active]:[filter:blur(0)]"
+            data-active={status === "working" ? "" : undefined}
+          >
+            {label}
+          </span>
+          <span
+            className="ll-text text-primary absolute top-0 left-0 whitespace-nowrap opacity-0 [filter:blur(2px)] [transition:opacity_200ms_ease,filter_200ms_ease] data-[active]:static data-[active]:opacity-100 data-[active]:[filter:blur(0)]"
+            data-active={status === "done" ? "" : undefined}
+          >
+            {doneLabel}
+          </span>
+          <span
+            className="ll-text text-destructive absolute top-0 left-0 whitespace-nowrap opacity-0 [filter:blur(2px)] [transition:opacity_200ms_ease,filter_200ms_ease] data-[active]:static data-[active]:opacity-100 data-[active]:[filter:blur(0)]"
+            data-active={status === "error" ? "" : undefined}
+          >
+            {errorLabel}
+          </span>
         </span>
-      ) : null}
+        {showTimer ? (
+          <span
+            ref={timerRef}
+            className="font-mono text-xs leading-none tabular-nums opacity-60"
+            aria-hidden="true"
+          >
+            {elapsed != null ? fmt(Math.round(elapsed * 10)) : "0.0s"}
+          </span>
+        ) : null}
+      </span>
       <span className="sr-only">{announce}</span>
     </span>
   );
