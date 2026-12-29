@@ -2,3 +2,6 @@ allowBuilds:
   msw: true
   sharp: true
   unrs-resolver: true
+minimumReleaseAgeExclude:
+  - '@tabler/icons-react@3.61.0'
+  - '@tabler/icons@3.61.0'

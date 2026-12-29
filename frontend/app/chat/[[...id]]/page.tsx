@@ -12,6 +12,7 @@ import { UploadView } from "../_components/upload-view";
 import { FilesView } from "../_components/files-view";
 import { ChatView } from "../_components/chat-view";
 import { RightPanel } from "../_components/right-panel";
+import { ExportPdfButton } from "../_components/export-pdf-button";
 import { useChat } from "../_components/chat-context";
 import { ViewState, Message, ChatSession, UploadedFile } from "../types";
 import {
@@ -22,6 +23,22 @@ import {
   API_URL,
 } from "../utils";
 import { chatStore } from "@/lib/chat-store";
+
+const getElapsed = (start: number) =>
+  Math.round(((performance.now() - start) / 1000) * 10) / 10;
+
+async function getErrorMessage(response: Response, fallback: string) {
+  try {
+    const errData = await response.json();
+    if (typeof errData?.detail === "string") return errData.detail;
+    if (Array.isArray(errData?.detail)) {
+      return errData.detail
+        .map((d: { msg?: string }) => d.msg || JSON.stringify(d))
+        .join(", ");
+    }
+  } catch {}
+  return fallback;
+}
 
 function ChatInterface({ initialChatId }: { initialChatId?: string }) {
   const router = useRouter();
@@ -118,8 +135,7 @@ function ChatInterface({ initialChatId }: { initialChatId?: string }) {
 
   const handleRemoveFile = (index: number) => {
     if (isUploading) return;
-    const newFiles = [...uploadedFiles];
-    newFiles.splice(index, 1);
+    const newFiles = uploadedFiles.filter((_, i) => i !== index);
     setUploadedFiles(newFiles);
     if (newFiles.length === 0) setView("upload");
   };
@@ -147,23 +163,10 @@ function ChatInterface({ initialChatId }: { initialChatId?: string }) {
       });
 
       if (!response.ok) {
-        let errMessage = "Upload failed";
-        try {
-          const errData = await response.json();
-          if (errData && typeof errData.detail === "string") {
-            errMessage = errData.detail;
-          } else if (errData && Array.isArray(errData.detail)) {
-            errMessage = errData.detail
-              .map((d: { msg?: string }) => d.msg || JSON.stringify(d))
-              .join(", ");
-          }
-        } catch {}
-        throw new Error(errMessage);
+        throw new Error(await getErrorMessage(response, "Upload failed"));
       }
 
-      const elapsed =
-        Math.round(((performance.now() - startTime) / 1000) * 10) / 10;
-      setUploadStatus({ status: "done", elapsed });
+      setUploadStatus({ status: "done", elapsed: getElapsed(startTime) });
 
       const newChat: ChatSession = {
         id: newChatId,
@@ -171,17 +174,14 @@ function ChatInterface({ initialChatId }: { initialChatId?: string }) {
         date: "Just now",
       };
 
-      setChats((prev) => {
-        if (prev.some((c) => c.id === newChat.id)) return prev;
-        return [newChat, ...prev];
-      });
+      setChats((prev) => [newChat, ...prev]);
 
       const initMessages: Message[] = [
         {
           id: "1",
           role: "assistant",
           content: "Your files have been processed. How can I help you today?",
-          timestamp: Number(newChatId) || Date.now(),
+          timestamp: Number(newChatId),
         },
       ];
 
@@ -201,9 +201,7 @@ function ChatInterface({ initialChatId }: { initialChatId?: string }) {
     } catch (error) {
       console.error("Upload error:", error);
       toast.error(error instanceof Error ? error.message : "Upload failed");
-      const elapsed =
-        Math.round(((performance.now() - startTime) / 1000) * 10) / 10;
-      setUploadStatus({ status: "error", elapsed });
+      setUploadStatus({ status: "error", elapsed: getElapsed(startTime) });
 
       setTimeout(() => {
         setUploadStatus((current) =>
@@ -275,23 +273,13 @@ function ChatInterface({ initialChatId }: { initialChatId?: string }) {
       });
 
       if (!response.ok) {
-        let errMessage = "Failed to get answer";
-        try {
-          const errData = await response.json();
-          if (errData && typeof errData.detail === "string") {
-            errMessage = errData.detail;
-          } else if (errData && Array.isArray(errData.detail)) {
-            errMessage = errData.detail
-              .map((d: { msg?: string }) => d.msg || JSON.stringify(d))
-              .join(", ");
-          }
-        } catch {}
-        throw new Error(errMessage);
+        throw new Error(
+          await getErrorMessage(response, "Failed to get answer")
+        );
       }
 
       const data = await response.json();
-      const elapsed =
-        Math.round(((performance.now() - startTime) / 1000) * 10) / 10;
+      const elapsed = getElapsed(startTime);
       setAskingStatus({ status: "done", elapsed });
       await new Promise((resolve) => setTimeout(resolve, 350));
 
@@ -308,8 +296,8 @@ function ChatInterface({ initialChatId }: { initialChatId?: string }) {
       setMessages(updatedMessages);
       chatStore.saveStoredMessages(initialChatId, updatedMessages);
     } catch (error) {
-      if (error instanceof Error && error.name === "AbortError") {
-        if (!isTimeout) return;
+      if (error instanceof Error && error.name === "AbortError" && !isTimeout) {
+        return;
       }
       console.error("Ask error:", error);
       const detailMsg =
@@ -318,8 +306,7 @@ function ChatInterface({ initialChatId }: { initialChatId?: string }) {
         ? "The request timed out. The server took too long to respond."
         : detailMsg;
 
-      const elapsed =
-        Math.round(((performance.now() - startTime) / 1000) * 10) / 10;
+      const elapsed = getElapsed(startTime);
       setAskingStatus({ status: "error", elapsed });
       await new Promise((resolve) => setTimeout(resolve, 350));
 
@@ -360,15 +347,26 @@ function ChatInterface({ initialChatId }: { initialChatId?: string }) {
               </h1>
             )}
           </div>
-          {view === "chat" && !isRightPanelOpen && (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setIsRightPanelOpen(true)}
-              className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground ml-auto size-8 shrink-0 rounded-md transition-colors md:size-7"
-            >
-              <IconFilesFilled size={20} />
-            </Button>
+          {view === "chat" && (
+            <div className="ml-auto flex shrink-0 items-center gap-1">
+              <ExportPdfButton
+                title={chatTitle}
+                messages={messages}
+                files={uploadedFiles}
+                chatId={initialChatId}
+                disabled={isAsking}
+              />
+              {!isRightPanelOpen && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setIsRightPanelOpen(true)}
+                  className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground size-8 shrink-0 rounded-md transition-colors md:size-7"
+                >
+                  <IconFilesFilled size={20} />
+                </Button>
+              )}
+            </div>
           )}
         </header>
 

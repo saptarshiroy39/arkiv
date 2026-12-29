@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, DragEvent } from "react";
-import { IconUpload } from "@tabler/icons-react";
+import { IconTrayArrowUp } from "@tabler/icons-react";
 import { Card } from "@/components/ui/card";
 import { ACCEPTED_FILE_TYPES } from "@/app/chat/utils";
 import { cn } from "@/lib/utils";
@@ -65,7 +65,7 @@ export function UploadView({ onUpload }: UploadViewProps) {
         )}
       >
         <div className="bg-primary/10 dark:bg-primary/20 text-primary group-hover:bg-primary/15 dark:group-hover:bg-primary/25 flex size-16 items-center justify-center rounded-xl border-0 transition-all duration-200 group-hover:scale-105">
-          <IconUpload className="size-8" />
+          <IconTrayArrowUp className="size-8" />
         </div>
         <div className="space-y-2">
           <p className="font-serif text-lg font-normal sm:text-xl">
