@@ -9,8 +9,8 @@ from app.rag.embedder import embeddings
 
 
 # https://python.langchain.com/docs/integrations/vectorstores/qdrant/
-client = QdrantClient(url=QDRANT_URL, api_key=QDRANT_API_KEY)
-async_client = AsyncQdrantClient(url=QDRANT_URL, api_key=QDRANT_API_KEY)
+client = QdrantClient(url=QDRANT_URL, api_key=QDRANT_API_KEY, check_compatibility=False)
+async_client = AsyncQdrantClient(url=QDRANT_URL, api_key=QDRANT_API_KEY, check_compatibility=False)
 
 if not client.collection_exists(QDRANT_COLLECTION_NAME):
     client.create_collection(
